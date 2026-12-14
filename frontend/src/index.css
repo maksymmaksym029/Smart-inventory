@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Styl „Analytics Center” (makieta Smart Inventory – ekrany): ciemne granatowe tło, akcent turkusowy,
+   fiolet dla funkcji AI. Motyw ciemny jest domyślny, jasny włączany przyciskiem w menu. */
+:root {
+  --paper: 245 247 251;
+  --surface: 255 255 255;
+  --surface2: 241 244 249;
+  --ink: 15 23 42;
+  --muted: 96 109 133;
+  --steel: 223 228 238;
+  --onaccent: 255 255 255;
+  --pine: 13 148 136;
+  --pine-dark: 15 118 110;
+  --pine-tint: 214 245 240;
+  --ai: 109 91 232;
+  --ai-tint: 237 234 254;
+  --signal: 180 83 9;
+  --signal-tint: 254 243 199;
+  --brick: 200 36 56;
+  --brick-tint: 254 226 230;
+  --good-tint: 220 247 232;
+  --good: 21 128 61;
+  --card-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.12);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --paper: 10 16 30; /* #0A101E */
+  --surface: 17 26 45; /* #111A2D */
+  --surface2: 23 34 58; /* #17223A */
+  --ink: 232 238 251; /* #E8EEFB */
+  --muted: 140 154 184; /* #8C9AB8 */
+  --steel: 37 50 77; /* #25324D */
+  --onaccent: 6 32 29; /* #06201D */
+  --pine: 45 212 191; /* #2DD4BF */
+  --pine-dark: 34 184 166;
+  --pine-tint: 18 64 61; /* #12403D */
+  --ai: 139 124 246; /* #8B7CF6 */
+  --ai-tint: 42 37 82; /* #2A2552 */
+  --signal: 245 181 68; /* #F5B544 */
+  --signal-tint: 66 51 15; /* #42330F */
+  --brick: 242 103 122; /* #F2677A */
+  --brick-tint: 64 22 31; /* #40161F */
+  --good-tint: 18 56 38; /* #123826 */
+  --good: 61 214 140; /* #3DD68C */
+  --card-shadow: none;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--pine));
+    outline-offset: 2px;
+  }
+  /* kafelki bento: każda karta (zaokrąglona, na tle "surface") dostaje miękki cień */
+  [class~='rounded-lg'][class~='bg-surface'] {
+    box-shadow: var(--card-shadow);
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  /* nagłówki tabel jak w makiecie: małe, wersaliki, wyciszone */
+  thead th {
+    font-size: 10.5px;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    height: 42px;
+  }
+  tbody td {
+    height: 3.25rem;
+    vertical-align: middle;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,39 @@
+# Render Blueprint: New → Blueprint → wskaż to repozytorium.
+services:
+  - type: web
+    name: smart-inventory
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smart-inventory-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: APP_TIMEZONE
+        value: Europe/Warsaw
+      # Wartości wpisujesz w panelu Render (nie trafiają do repozytorium)
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_REASONING_EFFORT
+        value: low
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+
+databases:
+  - name: smart-inventory-db
+    plan: free
+    region: frankfurt
+    databaseName: inventory
+    user: inventory

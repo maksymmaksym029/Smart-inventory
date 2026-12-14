@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: inventory
+          POSTGRES_PASSWORD: inventory
+          POSTGRES_DB: inventory
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U inventory -d inventory"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://inventory:inventory@localhost:5432/inventory
+      JWT_SECRET: ci-secret
+      SEED_DEMO_DATA: 'true'
+      PORT: '4000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Schemat bazy
+        run: PGPASSWORD=inventory psql -h localhost -U inventory -d inventory -f db/init.sql
+      - name: Instalacja zależności backendu
+        working-directory: backend
+        run: npm install
+      - name: Start backendu
+        working-directory: backend
+        run: |
+          nohup node src/index.js > backend.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4000/health && break; sleep 1; done
+      - name: Testy API
+        working-directory: backend
+        run: API_URL=http://localhost:4000/api/v1 npm test
+      - name: Log backendu (przy błędzie)
+        if: failure()
+        run: cat backend/backend.log
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - working-directory: frontend
+        run: npm install && npm run build
